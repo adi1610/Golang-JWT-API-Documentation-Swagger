@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  # Konfigurasi Aplikasi Golang API
+  api:
+    build: .
+    container_name: golang_api_app
+    ports:
+      - "8091:8080"
+    environment:
+      - DB_USER=root
+      - DB_PASSWORD=root
+      # Karena menggunakan network 'optima', ganti DB_HOST ini
+      # dengan nama container database MySQL Anda yang ada di network tersebut.
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - DB_NAME=golang_jwt
+      - JWT_SECRET=docker_secret_key_123
+      - PORT=8080
+    networks:
+      - optima
+
+networks:
+  optima:
+    external: true

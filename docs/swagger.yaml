@@ -1,0 +1,344 @@
+definitions:
+  controllers.LoginInput:
+    properties:
+      email:
+        example: budi@example.com
+        type: string
+      password:
+        example: rahasia123
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  controllers.ProductInput:
+    properties:
+      description:
+        example: Mouse berkualitas tinggi
+        type: string
+      name:
+        example: Mouse Gaming
+        type: string
+      price:
+        example: 150000
+        type: number
+      stock:
+        example: 10
+        type: integer
+    required:
+    - name
+    - price
+    type: object
+  controllers.ProductUpdateInput:
+    properties:
+      description:
+        example: Mouse wireless bluetooth
+        type: string
+      name:
+        example: Mouse Gaming Pro
+        type: string
+      price:
+        example: 250000
+        type: number
+      stock:
+        example: 8
+        type: integer
+    type: object
+  controllers.RegisterInput:
+    properties:
+      email:
+        example: budi@example.com
+        type: string
+      name:
+        example: Budi
+        type: string
+      password:
+        example: rahasia123
+        minLength: 6
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+  description: Ini merupakan auto-generated API Docs menggunakan Swagger untuk proyek
+    RESTful Golang
+  termsOfService: http://swagger.io/terms/
+  title: Golang API Documentation
+  version: "1.0"
+paths:
+  /api/login:
+    post:
+      consumes:
+      - application/json
+      description: Melakukan pengecekan email dan password untuk menerbitkan Token
+        JWT
+      parameters:
+      - description: Kredensial Login
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.LoginInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login sukses mengembalikan Bearer Token
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Format input salah
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Email atau password salah
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Gagal menerbitkan token
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Autentikasi Login
+      tags:
+      - Authentication
+  /api/products:
+    get:
+      consumes:
+      - application/json
+      description: Mengambil semua baris data dari tabel produk (diwajibkan menggunakan
+        Token JWT)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Tidak terautentikasi (Token invalid/hilang)
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Kesalahan server internal
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Mengambil Daftar Produk
+      tags:
+      - Products
+    post:
+      consumes:
+      - application/json
+      description: Memasukkan satu baris entri data yang dikirimkan melalui payload
+        HTTP Body menunju ke tabel Products
+      parameters:
+      - description: Detail Data Produk Baru
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ProductInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Isian tidak rapi atau ditolak validator
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Tidak terautentikasi
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Kesalahan server internal
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Membuat Produk Baru
+      tags:
+      - Products
+  /api/products/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Memusnahkan (Soft Delete) data barang dari tabel berdasarkan Parameter
+        ID
+      parameters:
+      - description: ID Produk yang dicari
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Perintah hapus berhasil tereksekusi
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Tidak terautentikasi
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Pencarian ID buntu (Barang tidak ditemukan)
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Kesalahan pada sisi mesin database
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Menghapus Produk
+      tags:
+      - Products
+    get:
+      consumes:
+      - application/json
+      description: Mengambil spesifik data produk berdasarkan Parameter ID yang dilempar
+      parameters:
+      - description: ID Produk
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Tidak terautentikasi
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Produk tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Mengambil Satu Produk
+      tags:
+      - Products
+    put:
+      consumes:
+      - application/json
+      description: Mengubah secara paksa field tertentu atau secara penuh pada sebuah
+        Produk
+      parameters:
+      - description: ID Produk yang ingin diubah
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Nilai property pengganti
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ProductUpdateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Format JSON melanggar aturan
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Tidak terautentikasi
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Produk tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update Data Produk
+      tags:
+      - Products
+  /api/register:
+    post:
+      consumes:
+      - application/json
+      description: Menyimpan data user baru ke database beserta verifikasi hashing
+        password
+      parameters:
+      - description: Informasi Pendaftaran User
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.RegisterInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User terdaftar dengan sukses
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Format input salah
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Email sudah terdaftar
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Kesalahan server internal
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Daftar Akun Baru
+      tags:
+      - Authentication
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
